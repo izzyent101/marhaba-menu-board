@@ -137,3 +137,25 @@ test('glass and cloud shading stay continuous through twilight and azimuth wrap'
   const night={...solarScene('night'),moonAzimuth:-.3};
   assert.equal(sceneAppearance({...night,azimuth:Math.PI-.001}).sunX,sceneAppearance({...night,azimuth:-Math.PI+.001}).sunX);
 });
+
+const {priceTextScaleY}=load('src/layout.ts');
+test('large header upgrades the old default once without changing prices or custom text',()=>{
+  const legacy=structuredClone(DEFAULT_CONFIG);delete legacy.clock.presentationVersion;legacy.clock.height=96;
+  legacy.groups[0].rows[0].value=29.37;legacy.blocks[0].lines[2].text='Noon-3pm';legacy.clock.timeColor='#eb351e';legacy.clock.seconds=false;
+  const next=normalizeConfig(legacy);
+  assert.equal(next.clock.height,144);assert.equal(next.clock.presentationVersion,2);
+  assert.equal(next.groups[0].rows[0].value,29.37);assert.equal(next.blocks[0].lines[2].text,'Noon-3pm');
+  assert.equal(next.clock.timeColor,'#eb351e');assert.equal(next.clock.seconds,false);assert.equal(STORAGE_KEY,'marhaba_board_config_v17');
+  next.clock.height=96;assert.equal(normalizeConfig(next).clock.height,96,'a new Compact choice persists');
+  legacy.clock.height=130;assert.equal(normalizeConfig(legacy).clock.height,130,'a custom size is retained');
+});
+test('header sizes retain the original on-screen price height at HD, full HD and 4K',()=>{
+  for(const [w,h] of [[1280,720],[1920,1080],[3840,2160],[1280,1024]]){
+    const unit=w/1920,oldScale=(h-96*unit)/1080;
+    for(const size of [96,144,168]){
+      const stage=(h-size*unit)/1080,compensation=priceTextScaleY(h,unit,stage);
+      for(const capHeight of [36,46,43,58])assert.ok(Math.abs(capHeight*stage*compensation-capHeight*oldScale)<1e-9);
+    }
+  }
+  assert.equal(priceTextScaleY(1080,1,.75,.75),1,'fit mode does not inflate text when width limits the stage');
+});

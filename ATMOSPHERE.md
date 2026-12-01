@@ -34,3 +34,11 @@ Five canopy regions share irregular gusts with different spring phases. A quadra
 - Unit checks cover every second of one complete solar day, seasonal daylight, daylight-saving boundaries, direct-beam reddening, gradual label ink, and saved hours/price migration.
 - Browser checks exercise dawn, morning, midday, golden hour, sunset, blue hour and night; temporary preview controls and clock isolation; moving surf and its wrap; motion preferences; original video; GPU failure/retry; resize and saved edits.
 - Output is capped at 1920 pixels wide and 30 fps. The scene pauses while hidden. Reduced motion pauses wind, clouds and surf while retaining the current solar lighting.
+
+## TV header sizing (2.6)
+
+The recommended header is 144 design pixels high, with seven-segment digits at 80% of that height. At 1920×1080 this gives a 115.2-pixel clock, twice the previous 57.6 pixels. The date is approximately twice its previous size; weather and AM/PM also increase. Compact (96), Large (144), and Extra large (168) presets are available in the editor. The header is capped at 20% of the window height for unusual aspect ratios. Date and weather typography stops growing at 152 design pixels to keep long conditions clear of the centered brand.
+
+A saved legacy 96-pixel default migrates to Large once. A subsequent Compact selection persists. The storage key, prices, edited labels, hours, colors and clock visibility preferences remain intact.
+
+Pricing text is drawn with a separate vertical compensation factor: its screen height and width stay equal to the previous 96-pixel-header layout while row baselines use the available space. This applies to labels, amounts, per-pound suffixes and notices. Browser checks compare all eleven rendered amounts before and after changing header size and check their screen boundaries. The default price values and layout lanes are unchanged.

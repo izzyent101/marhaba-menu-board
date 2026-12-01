@@ -19,6 +19,7 @@ import LivingCoast from './components/LivingCoast';
 import CloudHeadings from './components/CloudHeadings';
 import { solarScene, solarPreviewWindow } from './solar';
 import { nightInk } from './ambience';
+import { priceTextScaleY } from './layout';
 
 declare global {
   interface Window {
@@ -198,7 +199,7 @@ export default function App() {
 
   // The bar height is in design px, scaled with the screen so proportions match a 1920-wide layout.
   const barScale = viewport.w / DESIGN_WIDTH;
-  const clockHeight = config.clock.enabled ? Math.round(config.clock.height * barScale) : 0;
+  const clockHeight = config.clock.enabled ? Math.min(Math.round(config.clock.height * barScale), Math.round(viewport.h * .2)) : 0;
   // While the dashboard is open the sign shrinks beside it, so the board stays visible.
   const panelWidth = dashboardOpen ? Math.min(420, viewport.w * 0.4) : 0;
 
@@ -266,7 +267,7 @@ export default function App() {
       )}
 
       {config.clock.enabled && (
-        <ClockBar clock={{ ...config.clock, height: clockHeight }} weather={config.weather} scene={appearanceScene} />
+        <ClockBar clock={{ ...config.clock, height: clockHeight }} weather={config.weather} scene={appearanceScene} scale={barScale} />
       )}
 
       <div className="stage" style={stageStyle}>
@@ -274,7 +275,7 @@ export default function App() {
           ? <CloudHeadings motion={config.ambienceMotion} scene={appearanceScene} />
           : <img className="overlay" src={config.overlaySrc || HEADINGS} alt="" draggable={false} />}
         {config.logoOnSign && <img className="sign-logo" src={LOGO} alt="" draggable={false} />}
-        <BoardCanvas config={displayConfig} scale={Math.max(scaleX, scaleY)} />
+        <BoardCanvas config={displayConfig} scale={Math.max(scaleX, scaleY)} textScaleY={config.clock.enabled ? priceTextScaleY(viewport.h, barScale, scaleY, config.signFit === 'fit' ? (viewport.w - panelWidth) / DESIGN_WIDTH : Infinity) : 1} />
       </div>
 
       {preview&&<div className="solar-preview-badge" role="status">

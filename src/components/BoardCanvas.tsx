@@ -5,6 +5,7 @@ import { measureFont, useFontMetrics } from '../useFontMetrics';
 interface Props {
   config: BoardConfig;
   scale: number;
+  textScaleY?: number;
 }
 
 interface DrawOptions {
@@ -47,7 +48,7 @@ interface Segment {
  *    font still runs wide, the line is condensed into that lane instead of
  *    pushing into its neighbour.
  */
-export default function BoardCanvas({ config, scale }: Props) {
+export default function BoardCanvas({ config, scale, textScaleY = 1 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const metrics = useFontMetrics(config.fontFamily, config.fontWeight);
   const labelMetrics = useFontMetrics(config.labelFontFamily, config.labelFontWeight);
@@ -144,7 +145,7 @@ export default function BoardCanvas({ config, scale }: Props) {
       const stroke = (offsetY = 0, mode: 'fill' | 'stroke' = 'fill') => {
         ctx.save();
         ctx.translate(startX, baseline + offsetY);
-        if (squeeze !== 1) ctx.scale(squeeze, 1);
+        ctx.scale(squeeze, textScaleY);
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
         let cursor = 0;
@@ -199,7 +200,7 @@ export default function BoardCanvas({ config, scale }: Props) {
       }
 
       if (finish === 'chrome') {
-        const top = baseline - capPx;
+        const top = baseline - capPx * textScaleY;
         const gradient = ctx.createLinearGradient(0, top, 0, baseline + capPx * 0.1);
         gradient.addColorStop(0, '#ffffff');
         gradient.addColorStop(0.45, '#eef3f9');
@@ -336,7 +337,7 @@ export default function BoardCanvas({ config, scale }: Props) {
         });
       }
     }
-  }, [config, scale, metrics.capRatio, metrics.digitRatio, labelMetrics.capRatio, labelMetrics.digitRatio]);
+  }, [config, scale, textScaleY, metrics.capRatio, metrics.digitRatio, labelMetrics.capRatio, labelMetrics.digitRatio]);
 
   return (
     <canvas

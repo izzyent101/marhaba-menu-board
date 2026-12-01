@@ -110,6 +110,7 @@ export interface PriceGroupConfig {
 }
 
 export interface ClockConfig {
+  presentationVersion: number;
   enabled: boolean;
   height: number;
   dateColor: string;
@@ -308,8 +309,9 @@ export const DEFAULT_CONFIG: BoardConfig = {
   cloudHeadings: true,
   overlaySrc: null,
   clock: {
+    presentationVersion: 2,
     enabled: true,
-    height: 96,
+    height: 144,
     dateColor: INK.ivory,
     timeColor: INK.ivory,
     barColor: 'rgba(0,0,0,0.45)',
@@ -462,6 +464,11 @@ export function normalizeConfig(input: unknown): BoardConfig {
   if (!input || typeof input !== 'object') return structuredClone(DEFAULT_CONFIG);
   const raw = input as Partial<BoardConfig>;
   const base = structuredClone(DEFAULT_CONFIG);
+  const clock = { ...base.clock, ...(raw.clock || {}) };
+  // Upgrade the old untouched strip once; future Compact selections must persist.
+  if (raw.clock?.presentationVersion !== 2 && clock.height === 96) clock.height = 144;
+  clock.presentationVersion = 2;
+  clock.height = Number.isFinite(clock.height) ? Math.max(96, Math.min(168, clock.height)) : 144;
 
   return {
     ...base,
@@ -469,7 +476,7 @@ export function normalizeConfig(input: unknown): BoardConfig {
     ambience: ['auto', 'dawn', 'day', 'sunset', 'night', 'original'].includes(raw.ambience || '') ? raw.ambience! : 'auto',
     ambienceMotion: typeof raw.ambienceMotion === 'boolean' ? raw.ambienceMotion : true,
     cloudHeadings: typeof raw.cloudHeadings === 'boolean' ? raw.cloudHeadings : true,
-    clock: { ...base.clock, ...(raw.clock || {}) },
+    clock,
     weather: {
       ...base.weather,
       ...(raw.weather || {}),

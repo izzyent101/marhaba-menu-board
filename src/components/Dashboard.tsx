@@ -412,7 +412,13 @@ export default function Dashboard({ config, onChange, onClose, onPickVideo, scen
         </section>
 
         <section>
-          <h3>Clock bar</h3>
+          <h3>Clock, date &amp; weather</h3>
+          <p className="hint">Large is recommended for your 43-inch TV. Menu text keeps its size.</p>
+          <div className="header-presets" role="group" aria-label="Header size">
+            {([{label:'Compact',height:96},{label:'Large',height:144},{label:'Extra large',height:168}]).map(size =>
+              <button key={size.height} type="button" aria-pressed={config.clock.height===size.height} onClick={()=>patch({clock:{...config.clock,height:size.height}})}>{size.label}</button>
+            )}
+          </div>
           <label className="field">
             <span>Show clock bar</span>
             <input
@@ -449,11 +455,11 @@ export default function Dashboard({ config, onChange, onClose, onPickVideo, scen
             <em>{Math.round(config.clock.logoScale * 100)}%</em>
           </label>
           <label className="field">
-            <span>Bar height</span>
+            <span>Fine-tune header size</span>
             <input
               type="range"
-              min={0}
-              max={200}
+              min={96}
+              max={168}
               value={config.clock.height}
               onChange={(e) => patch({ clock: { ...config.clock, height: Number(e.target.value) } })}
             />

@@ -11,13 +11,14 @@ interface Props {
   clock: ClockConfig;
   weather: WeatherConfig;
   scene:SolarScene;
+  scale:number;
 }
 
 /**
  * A single sheet of smoked glass. Solar lighting changes its tint without
  * changing the actual date, clock or weather during a scene preview.
  */
-export default function ClockBar({ clock, weather: weatherConfig,scene }: Props) {
+export default function ClockBar({ clock, weather: weatherConfig,scene,scale }: Props) {
   const weather = useWeather(weatherConfig);
   const [now, setNow] = useState(() => new Date());
 
@@ -35,8 +36,9 @@ export default function ClockBar({ clock, weather: weatherConfig,scene }: Props)
   const seconds = String(now.getSeconds()).padStart(2, '0');
 
   const h = clock.height;
+  const detailHeight = Math.min(h, 152 * scale);
   const glass=sceneAppearance(scene);
-  const glassStyle={height:h,'--bar-height':`${h}px`,
+  const glassStyle={height:h,'--bar-height':`${h}px`,'--detail-height':`${detailHeight}px`,
     '--glass-left':glass.barLeft,'--glass-middle':glass.barMiddle,'--glass-right':glass.barRight,
     '--glass-rim':glass.rim,'--glass-accent':glass.accent,'--glass-reflection':glass.reflection,
     '--glass-sun':`${glass.sunX}%`
@@ -47,27 +49,27 @@ export default function ClockBar({ clock, weather: weatherConfig,scene }: Props)
 
       <div className="clock-left">
         <div className="clock-date-stack">
-          <span className="clock-weekday" style={{ fontSize: h * 0.135 }}>
+          <span className="clock-weekday" style={{ fontSize: detailHeight * 0.16 }}>
             {weekday}
           </span>
-          <span className="clock-date" style={{ color: clock.dateColor===INK.ivory?'#f7f5ee':clock.dateColor, fontSize: h * 0.37 }}>
+          <span className="clock-date" style={{ color: clock.dateColor===INK.ivory?'#f7f5ee':clock.dateColor, fontSize: detailHeight * 0.49 }}>
             {monthDay}
           </span>
         </div>
 
         {weather && (
-          <div className="weather" style={{ marginLeft: h * 0.34, paddingLeft:h * 0.34 }}>
-            <WeatherIcon condition={weather.condition} isDay={scene.altitude>-.01} size={h * 0.38} />
-            <span className="weather-temp" style={{ fontSize: h * 0.40 }}>
+          <div className="weather" style={{ marginLeft: detailHeight * 0.16, paddingLeft:detailHeight * 0.16 }}>
+            <WeatherIcon condition={weather.condition} isDay={scene.altitude>-.01} size={detailHeight * 0.36} />
+            <span className="weather-temp" style={{ fontSize: detailHeight * 0.42 }}>
               {weather.temperature}
               <sup>°</sup>
             </span>
             <span className="weather-meta">
-              <span className="weather-desc" style={{ fontSize: h * 0.15 }}>
+              <span className="weather-desc" style={{ fontSize: detailHeight * 0.19 }}>
                 {weather.description}
               </span>
               {weatherConfig.showRange && (
-                <span className="weather-range" style={{ fontSize: h * 0.135 }}>
+                <span className="weather-range" style={{ fontSize: detailHeight * 0.16 }}>
                   <span>H {weather.high}°</span><span>L {weather.low}°</span>
                 </span>
               )}
@@ -90,17 +92,17 @@ export default function ClockBar({ clock, weather: weatherConfig,scene }: Props)
 
       <time className="clock-time-stack" dateTime={now.toISOString()} aria-label={`${clockDigits}${clock.seconds?`:${seconds}`:''} ${meridiem}`} style={{ color: clock.timeColor===INK.ivory?'#f7f5ee':clock.timeColor }}>
         <span className="clock-time" aria-hidden="true">
-          <SegmentDigits value={hours} height={h * 0.60} />
-          <svg className="clock-colon" viewBox="0 0 12 80" width={h * 0.09} height={h * 0.60}>
+          <SegmentDigits value={hours} height={h * 0.80} />
+          <svg className="clock-colon" viewBox="0 0 12 80" width={h * 0.12} height={h * 0.80}>
             <circle cx="6" cy="28" r="2.5"/><circle cx="6" cy="52" r="2.5"/>
           </svg>
-          <SegmentDigits value={minutes} height={h * 0.60} />
+          <SegmentDigits value={minutes} height={h * 0.80} />
         </span>
         <span className={`clock-subdial ${clock.seconds?'':'clock-subdial-no-seconds'}`} aria-hidden="true">
           {clock.seconds && <span className="clock-seconds">
-            <SegmentDigits value={seconds} height={h * 0.20} />
+            <SegmentDigits value={seconds} height={h * 0.25} />
           </span>}
-          <span className="clock-meridiem" style={{ fontSize: h * 0.12 }}>
+          <span className="clock-meridiem" style={{ fontSize: h * 0.185 }}>
             {meridiem}
           </span>
         </span>
